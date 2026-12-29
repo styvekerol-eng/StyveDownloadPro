@@ -1,0 +1,8 @@
+[project]
+name = "styvedownloadpro"
+version = "1.0.0"
+dependencies = ["flet==0.28.3", "yt-dlp", "certifi"]
+
+[tool.flet]
+org = "com.styve"
+product = "StyveDownloadPro"
