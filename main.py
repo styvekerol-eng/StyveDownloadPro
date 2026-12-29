@@ -13,6 +13,9 @@ class Stop(Exception):
 def folder():
     android = "/storage/emulated/0/Download"
     base = android if os.path.isdir(android) else os.path.join(os.path.expanduser("~"), "Downloads")
+    home = os.path.expanduser("~")
+    if "/Containers/Data/Application/" in home:  # iPhone et iPad
+        base = os.path.join(home, "Documents")
     for d in (os.path.join(base, "StyveDownloadPro"), os.path.join(os.getenv("FLET_APP_STORAGE_DATA", "."), "downloads")):
         try:
             os.makedirs(d, exist_ok=True)

@@ -8,6 +8,7 @@ jobs:
         include:
           - { os: windows-2022, target: windows }
           - { os: ubuntu-latest, target: apk }
+          - { os: macos-15, target: ipa }
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: "1"
@@ -24,8 +25,15 @@ jobs:
       - run: flet build ${{ matrix.target }} -v
       - if: matrix.target == 'windows'
         run: iscc installer.iss
+      - if: matrix.target == 'ipa'
+        run: |
+          APP=$(find build -type d -name "*.app" -path "*Products/Applications/*" | head -n 1)
+          test -n "$APP"
+          mkdir -p sortie/Payload
+          cp -R "$APP" sortie/Payload/
+          cd sortie && zip -qry StyveDownloadPro-non-signe.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: StyveDownloadPro-${{ matrix.target }}
-          path: ${{ matrix.target == 'windows' && 'sortie/*.exe' || 'build/apk/*.apk' }}
+          path: ${{ matrix.target == 'windows' && 'sortie/*.exe' || matrix.target == 'ipa' && 'sortie/*.ipa' || 'build/apk/*.apk' }}
           if-no-files-found: error
